@@ -229,7 +229,7 @@
   var rideCaps = ride ? ride.querySelectorAll('.cap article') : [];
   var rideTicks = ride ? ride.querySelectorAll('.ticks li') : [];
   var visPar = new Set();
-  if ('IntersectionObserver' in window && !reduce && !coarse) {
+  if (false) {
     var po = new IntersectionObserver(function (es) {
       es.forEach(function (e) { if (e.isIntersecting) visPar.add(e.target); else visPar.delete(e.target); });
     }, { rootMargin: '120px 0px' });
@@ -305,16 +305,16 @@
       var vo2 = new IntersectionObserver(function (es) {
         es.forEach(function (e) {
           var v = e.target;
-          if (e.isIntersecting) { visibleV.add(v); tryPlay(v); }
+          if (e.isIntersecting && e.intersectionRatio >= 0.2) { visibleV.add(v); tryPlay(v); }
           else { visibleV.delete(v); if (!v.paused) v.pause(); }
         });
-      }, { rootMargin: small ? '120px 0px' : '240px 0px' });
+      }, { rootMargin: '0px', threshold: [0, 0.2, 0.5] });
       vids.forEach(function (v) { vo2.observe(v); });
     } else { vids.forEach(tryPlay); }
     /* many phones only allow playback after the first touch: kick visible videos then */
     var kick = function () { visibleV.forEach(function (v) { if (v.paused) tryPlay(v); }); };
-    ['touchstart', 'pointerdown', 'scroll'].forEach(function (ev) {
-      window.addEventListener(ev, kick, { passive: true, once: ev !== 'scroll' });
+    ['touchstart', 'pointerdown'].forEach(function (ev) {
+      window.addEventListener(ev, kick, { passive: true, once: true });
     });
     document.addEventListener('visibilitychange', function () { if (!document.hidden) kick(); });
   }

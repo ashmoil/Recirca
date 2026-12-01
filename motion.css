@@ -359,3 +359,23 @@ section{position:relative}
   .marq div{animation-duration:20s}
 }
 @media (max-width:760px){.stage.ours .handover-tag{top:-14px;left:auto;right:0}}
+
+/* =========== v5: performance — no live blur/blend over video =========== */
+*{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.mhero .grain{display:none}
+.logo-anim{filter:none}
+.glass{background:rgba(12,26,22,.82)}
+.hdr.scrolled{background:rgba(8,18,15,.9)}
+.vsec .svc,.vsec .sdg,.vsec .grade,.vsec .ch,.vsec .card,.vsec .reach .item,.vsec .faq details,.vsec .tbl,.vsec .sw,.vsec .pcard,.vsec .jstep,.vsec .step,.vsec .voice li{background:rgba(12,26,22,.8)!important}
+.vband .sdg{background:rgba(12,26,22,.8)}
+.par,.mhero .bg>*{will-change:auto!important;transform:none!important}
+.mhero .bg>.par,.vband .bg>.par,.cta-band .ph>.par,.pdoor .bgi>.par,.vsec>.sbg>.par,.foot-video>.par{inset:0!important;height:100%!important}
+.ride .scenes figure img,.ride .scenes figure video{transform:none!important}
+.js .media.rv{clip-path:none!important;opacity:0;transform:translate3d(0,24px,0);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+.js .media.rv.in{opacity:1;transform:none}
+.js .media.rv img{transform:none!important}
+.glow-orb{display:none}
+.pcard,.svc,.sdg,.ch,.door,.pdoor{transition:transform .35s var(--ease),border-color .3s}
+.pcard:hover,.pdoor:hover{box-shadow:none}
+video.bgv{transform:translateZ(0)}
+.mhero .stats div{border-color:rgba(255,255,255,.1)}
