@@ -322,3 +322,5 @@ section{position:relative}
 .foot-hero .big{font-family:var(--display);font-size:clamp(2.6rem,8vw,6.4rem);line-height:.98;letter-spacing:-.03em;color:#FBF8F0}
 .foot-hero .big em{color:var(--amber);font-weight:500}
 @media (prefers-reduced-motion:reduce){.logo-anim *{animation:none!important}.brand .wm{animation:none}}
+.vsec::before{background:linear-gradient(180deg,rgba(10,19,17,.95) 0%,rgba(8,20,17,.62) 14%,rgba(8,20,17,.6) 86%,rgba(10,19,17,.95) 100%)}
+.hdr .logo-anim{width:44px;height:44px}
