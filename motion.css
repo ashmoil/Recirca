@@ -324,3 +324,37 @@ section{position:relative}
 @media (prefers-reduced-motion:reduce){.logo-anim *{animation:none!important}.brand .wm{animation:none}}
 .vsec::before{background:linear-gradient(180deg,rgba(10,19,17,.95) 0%,rgba(8,20,17,.62) 14%,rgba(8,20,17,.6) 86%,rgba(10,19,17,.95) 100%)}
 .hdr .logo-anim{width:44px;height:44px}
+
+/* =========== v4: phone-first fixes =========== */
+.bgv{opacity:1;background:#0B1512}
+.bgv.b2{opacity:0}
+.bgv.b2.show{opacity:1}
+.ride .scenes figure video{opacity:1}
+@media (max-width:760px){
+  /* reveal: shorter travel, quicker, so it reads as animation not lag */
+  .js .rv{transform:translate3d(0,16px,0);transition-duration:.7s}
+  .js .rv.from-l,.js .rv.from-r{transform:translate3d(0,16px,0)}
+  .js .split .w>span{transition-duration:.75s;transition-delay:calc(var(--i) * 45ms + var(--d,0s))}
+  .js .media.rv{clip-path:inset(10% 4% 10% 4% round 14px);transition-duration:1s}
+  .par{transform:none!important}
+  /* lifecycle becomes a vertical timeline on phones */
+  .life-track{overflow:visible}
+  .life-row{display:grid;grid-template-columns:1fr;min-width:0;gap:1.1rem;padding-left:0}
+  .life-line{left:42px;right:auto;top:20px;bottom:20px;width:3px;height:auto}
+  .life-line i{transform-origin:top;transform:scaleY(0);background:linear-gradient(180deg,var(--muted-ill) 0 54%,var(--coral) 58%,var(--amber) 80%,var(--green))}
+  .life.in-view .life-line i{transform:scaleY(1)}
+  .life-drop{display:none}
+  .stage{display:grid;grid-template-columns:86px 1fr;text-align:left;align-items:center;column-gap:1rem;row-gap:.1rem}
+  .stage .tile{width:86px;height:86px;grid-row:span 3}
+  .stage .tile svg{width:54px;height:54px}
+  .stage p{max-width:none}
+  .handover-tag{left:96px;top:-10px;transform:none}
+  .scroll-hint{display:none!important}
+  .life-note{gap:.8rem 1.2rem}
+  /* hero */
+  .mhero h1{font-size:clamp(2.8rem,13vw,4.2rem)}
+  .mhero .wrap{padding-top:104px}
+  .mhero .live{font-size:.64rem}
+  .pdoor{min-height:480px}
+  .marq div{animation-duration:20s}
+}

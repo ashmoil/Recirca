@@ -80,7 +80,7 @@
           ro.unobserve(en.target);
         }
       });
-    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    }, { rootMargin: '0px 0px -6% 0px', threshold: 0.01 });
     revealEls.forEach(function (el) { ro.observe(el); });
 
     var so = new IntersectionObserver(function (entries) {
@@ -220,7 +220,8 @@
 
   /* =========== v2 motion: progress, parallax, video, ride =========== */
   var conn = navigator.connection || {};
-  var lowData = !!conn.saveData || /2g/.test(conn.effectiveType || '');
+  var lowData = /(^|-)2g/.test(conn.effectiveType || '');
+  var coarse = window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 900;
   var prog = document.querySelector('.progress');
   var pars = Array.prototype.slice.call(document.querySelectorAll('[data-par]'));
   var ride = document.querySelector('.ride');
@@ -228,7 +229,7 @@
   var rideCaps = ride ? ride.querySelectorAll('.cap article') : [];
   var rideTicks = ride ? ride.querySelectorAll('.ticks li') : [];
   var visPar = new Set();
-  if ('IntersectionObserver' in window && !reduce) {
+  if ('IntersectionObserver' in window && !reduce && !coarse) {
     var po = new IntersectionObserver(function (es) {
       es.forEach(function (e) { if (e.isIntersecting) visPar.add(e.target); else visPar.delete(e.target); });
     }, { rootMargin: '120px 0px' });
@@ -272,34 +273,55 @@
   if (ride && reduce) { rideFigs.forEach && Array.prototype.forEach.call(rideFigs, function (f, i) { f.classList.toggle('on', i === 0); }); Array.prototype.forEach.call(rideCaps, function (c) { c.classList.add('on'); }); }
   frame();
 
-  /* background videos: pick size, load near view, play only while visible */
+  /* background videos: poster first, pick size, load near view, play only while visible */
   var vids = Array.prototype.slice.call(document.querySelectorAll('video.bgv'));
   var small = window.matchMedia('(max-width: 760px)').matches;
+  var visibleV = new Set();
+  function prep(v) {
+    v.muted = true; v.defaultMuted = true; v.playsInline = true;
+    v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', '');
+  }
   function loadV(v) {
     if (v.dataset.loaded) return;
     v.dataset.loaded = '1';
-    var src = (small && v.dataset.m) ? v.dataset.m : v.dataset.d;
-    v.src = src;
-    v.addEventListener('playing', function () { v.classList.add('ready'); }, { once: true });
-    v.addEventListener('loadeddata', function () { v.classList.add('ready'); }, { once: true });
+    prep(v);
+    v.preload = 'auto';
+    v.src = (small && v.dataset.m) ? v.dataset.m : v.dataset.d;
+    v.addEventListener('playing', function () { v.classList.add('ready'); });
+    v.addEventListener('error', function () { v.classList.add('failed'); }, { once: true });
   }
-  if (!lowData && vids.length) {
+  function tryPlay(v) {
+    if (reduce || lowData) return;
+    loadV(v);
+    prep(v);
+    var pr = v.play();
+    if (pr && pr.catch) pr.catch(function () {
+      /* autoplay blocked (low-power / data saver): retry once data is ready */
+      v.addEventListener('canplay', function () { if (visibleV.has(v)) { var p2 = v.play(); if (p2 && p2.catch) p2.catch(function () {}); } }, { once: true });
+    });
+  }
+  if (vids.length) {
     if ('IntersectionObserver' in window) {
       var vo2 = new IntersectionObserver(function (es) {
         es.forEach(function (e) {
           var v = e.target;
-          if (e.isIntersecting) {
-            loadV(v);
-            if (!reduce) { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); }
-          } else if (!v.paused) { v.pause(); }
+          if (e.isIntersecting) { visibleV.add(v); tryPlay(v); }
+          else { visibleV.delete(v); if (!v.paused) v.pause(); }
         });
-      }, { rootMargin: '200px 0px' });
+      }, { rootMargin: small ? '120px 0px' : '240px 0px' });
       vids.forEach(function (v) { vo2.observe(v); });
-    } else { vids.forEach(function (v) { loadV(v); if (!reduce) v.play(); }); }
+    } else { vids.forEach(tryPlay); }
+    /* many phones only allow playback after the first touch: kick visible videos then */
+    var kick = function () { visibleV.forEach(function (v) { if (v.paused) tryPlay(v); }); };
+    ['touchstart', 'pointerdown', 'scroll'].forEach(function (ev) {
+      window.addEventListener(ev, kick, { passive: true, once: ev !== 'scroll' });
+    });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) kick(); });
   }
   /* hero crossfade between two clips */
   var b2 = document.querySelector('video.bgv.b2');
   if (b2 && !reduce && !lowData) {
+    tryPlay(b2);
     setInterval(function () { b2.classList.toggle('show'); }, 9000);
   }
 
