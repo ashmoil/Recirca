@@ -229,7 +229,7 @@
   var rideCaps = ride ? ride.querySelectorAll('.cap article') : [];
   var rideTicks = ride ? ride.querySelectorAll('.ticks li') : [];
   var visPar = new Set();
-  if (false) {
+  if ('IntersectionObserver' in window && !reduce && !coarse) {
     var po = new IntersectionObserver(function (es) {
       es.forEach(function (e) { if (e.isIntersecting) visPar.add(e.target); else visPar.delete(e.target); });
     }, { rootMargin: '120px 0px' });
@@ -243,13 +243,14 @@
       var max = document.documentElement.scrollHeight - vh;
       prog.style.setProperty('--sp', max > 0 ? (sy / max).toFixed(4) : 0);
     }
-    if (!reduce) {
+    if (!reduce && visPar.size) {
+      /* read everything first, then write: no forced layout between elements */
+      var jobs = [];
       visPar.forEach(function (el) {
         var r = el.parentNode.getBoundingClientRect();
-        var sp = parseFloat(el.getAttribute('data-par')) || 0.15;
-        var off = (r.top + r.height / 2 - vh / 2) * -sp;
-        el.style.transform = 'translate3d(0,' + off.toFixed(1) + 'px,0)';
+        jobs.push([el, (r.top + r.height / 2 - vh / 2) * -(parseFloat(el.getAttribute('data-par')) || 0.15)]);
       });
+      for (var j = 0; j < jobs.length; j++) jobs[j][0].style.transform = 'translate3d(0,' + jobs[j][1].toFixed(1) + 'px,0)';
     }
     if (ride && !reduce) {
       var rr = ride.getBoundingClientRect();
@@ -272,6 +273,21 @@
   window.addEventListener('resize', req);
   if (ride && reduce) { rideFigs.forEach && Array.prototype.forEach.call(rideFigs, function (f, i) { f.classList.toggle('on', i === 0); }); Array.prototype.forEach.call(rideCaps, function (c) { c.classList.add('on'); }); }
   frame();
+
+  /* buttery wheel scrolling on laptops/desktops; phones keep native touch scrolling */
+  if (!reduce && !coarse && window.Lenis) {
+    var lenis = new window.Lenis({ duration: 1.1, smoothWheel: true, wheelMultiplier: 0.9 });
+    lenis.on('scroll', frame);
+    var raf = function (t) { lenis.raf(t); requestAnimationFrame(raf); };
+    requestAnimationFrame(raf);
+    document.querySelectorAll('a[href^="#"]').forEach(function (l) {
+      l.addEventListener('click', function (e) {
+        var id = l.getAttribute('href'); if (id.length < 2) return;
+        var t = document.querySelector(id); if (!t) return;
+        e.preventDefault(); lenis.scrollTo(t, { offset: -70 });
+      });
+    });
+  }
 
   /* background videos: poster first, pick size, load near view, play only while visible */
   var vids = Array.prototype.slice.call(document.querySelectorAll('video.bgv'));
@@ -322,7 +338,13 @@
   var b2 = document.querySelector('video.bgv.b2');
   if (b2 && !reduce && !lowData) {
     tryPlay(b2);
-    setInterval(function () { b2.classList.toggle('show'); }, 9000);
+    var b1 = b2.parentNode.querySelector('video.bgv:not(.b2)');
+    setInterval(function () {
+      var showing = b2.classList.toggle('show');
+      var on = showing ? b2 : b1, off = showing ? b1 : b2;
+      if (on) tryPlay(on);
+      if (off) setTimeout(function () { off.pause(); }, 1500);
+    }, 9000);
   }
 
   /* ---------- year ---------- */
