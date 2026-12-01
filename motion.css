@@ -388,3 +388,24 @@ html.lenis,html.lenis body{height:auto}
 .lenis.lenis-smooth{scroll-behavior:auto!important}
 .lenis.lenis-smooth [data-lenis-prevent]{overscroll-behavior:contain}
 .lenis.lenis-stopped{overflow:hidden}
+
+/* =========== v6: phones — no zoom-style animations =========== */
+html{overflow-x:hidden}
+body{position:relative}
+@media (max-width:900px){
+  /* photos: simple fade + rise instead of zoom/clip reveal */
+  .js .media.rv{clip-path:none!important;opacity:0;transform:translate3d(0,18px,0);transition:opacity .7s ease,transform .7s var(--ease)}
+  .js .media.rv.in{opacity:1;transform:none}
+  .js .media.rv img,.js .media.rv video,.media img,.media video{transform:none!important;transition:none!important}
+  .js .rv.pop{transform:translate3d(0,16px,0)}
+  .js .rv.pop.in{transform:none}
+  /* scroll section: no zoom while scrolling */
+  .ride .scenes figure.on,.ride .scenes figure{transform:none!important}
+  /* cards: no image zoom on tap */
+  .pcard:hover .ph img,.pcard:hover .ph .cardv,.pdoor:hover .bgi img{transform:none}
+  .pcard:hover,.pdoor:hover{transform:none}
+  /* backgrounds sit exactly in their box (no oversize) */
+  .mhero .bg>.par,.vband .bg>.par,.cta-band .ph>.par,.pdoor .bgi>.par,.vsec>.sbg>.par,.foot-video>.par{inset:0!important;height:100%!important;transform:none!important}
+  .mhero .bg>*{inset:0;height:100%}
+  .mhero.short{min-height:78svh}
+}
