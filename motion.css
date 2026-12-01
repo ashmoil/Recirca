@@ -225,3 +225,7 @@ section{position:relative}
 .mhero .bg>.par,.vband .bg>.par,.cta-band .ph>.par,.pdoor .bgi>.par{position:absolute;inset:-8% 0!important;width:100%;height:116%}
 .mhero .bg video,.mhero .bg img,.vband .bg video,.vband .bg img,.cta-band .ph img,.pdoor .bgi img,.media .par img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .vband .bg,.cta-band .ph,.pdoor .bgi{inset:0}
+.vband::before{background:linear-gradient(180deg,rgba(10,19,17,1) 0%,rgba(8,26,21,.5) 18%,rgba(8,26,21,.45) 80%,rgba(10,19,17,1) 100%)}
+.ride .cap{bottom:clamp(200px,31vh,320px)}
+.pcard .chip-ic{bottom:12px;width:52px;height:52px}
+.pcard .body{padding-top:1.2rem}
