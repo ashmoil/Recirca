@@ -217,6 +217,92 @@
     });
   });
 
+
+  /* =========== v2 motion: progress, parallax, video, ride =========== */
+  var conn = navigator.connection || {};
+  var lowData = !!conn.saveData || /2g/.test(conn.effectiveType || '');
+  var prog = document.querySelector('.progress');
+  var pars = Array.prototype.slice.call(document.querySelectorAll('[data-par]'));
+  var ride = document.querySelector('.ride');
+  var rideFigs = ride ? ride.querySelectorAll('.scenes figure') : [];
+  var rideCaps = ride ? ride.querySelectorAll('.cap article') : [];
+  var rideTicks = ride ? ride.querySelectorAll('.ticks li') : [];
+  var visPar = new Set();
+  if ('IntersectionObserver' in window && !reduce) {
+    var po = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) visPar.add(e.target); else visPar.delete(e.target); });
+    }, { rootMargin: '120px 0px' });
+    pars.forEach(function (el) { po.observe(el); });
+  }
+  var mticking = false;
+  function frame() {
+    mticking = false;
+    var vh = window.innerHeight, sy = window.scrollY;
+    if (prog) {
+      var max = document.documentElement.scrollHeight - vh;
+      prog.style.setProperty('--sp', max > 0 ? (sy / max).toFixed(4) : 0);
+    }
+    if (!reduce) {
+      visPar.forEach(function (el) {
+        var r = el.parentNode.getBoundingClientRect();
+        var sp = parseFloat(el.getAttribute('data-par')) || 0.15;
+        var off = (r.top + r.height / 2 - vh / 2) * -sp;
+        el.style.transform = 'translate3d(0,' + off.toFixed(1) + 'px,0)';
+      });
+    }
+    if (ride && !reduce) {
+      var rr = ride.getBoundingClientRect();
+      var total = rr.height - vh;
+      var p = Math.min(1, Math.max(0, -rr.top / total));
+      ride.style.setProperty('--rp', p.toFixed(4));
+      var n = rideFigs.length || 1;
+      var idx = Math.min(n - 1, Math.floor(p * n));
+      var local = p * n - idx;
+      ride.style.setProperty('--lp', local.toFixed(3));
+      for (var i = 0; i < n; i++) {
+        if (rideFigs[i]) rideFigs[i].classList.toggle('on', i === idx);
+        if (rideCaps[i]) rideCaps[i].classList.toggle('on', i === idx);
+        if (rideTicks[i]) rideTicks[i].classList.toggle('on', i <= idx);
+      }
+    }
+  }
+  function req() { if (!mticking) { mticking = true; requestAnimationFrame(frame); } }
+  window.addEventListener('scroll', req, { passive: true });
+  window.addEventListener('resize', req);
+  if (ride && reduce) { rideFigs.forEach && Array.prototype.forEach.call(rideFigs, function (f, i) { f.classList.toggle('on', i === 0); }); Array.prototype.forEach.call(rideCaps, function (c) { c.classList.add('on'); }); }
+  frame();
+
+  /* background videos: pick size, load near view, play only while visible */
+  var vids = Array.prototype.slice.call(document.querySelectorAll('video.bgv'));
+  var small = window.matchMedia('(max-width: 760px)').matches;
+  function loadV(v) {
+    if (v.dataset.loaded) return;
+    v.dataset.loaded = '1';
+    var src = (small && v.dataset.m) ? v.dataset.m : v.dataset.d;
+    v.src = src;
+    v.addEventListener('playing', function () { v.classList.add('ready'); }, { once: true });
+    v.addEventListener('loadeddata', function () { v.classList.add('ready'); }, { once: true });
+  }
+  if (!lowData && vids.length) {
+    if ('IntersectionObserver' in window) {
+      var vo2 = new IntersectionObserver(function (es) {
+        es.forEach(function (e) {
+          var v = e.target;
+          if (e.isIntersecting) {
+            loadV(v);
+            if (!reduce) { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); }
+          } else if (!v.paused) { v.pause(); }
+        });
+      }, { rootMargin: '200px 0px' });
+      vids.forEach(function (v) { vo2.observe(v); });
+    } else { vids.forEach(function (v) { loadV(v); if (!reduce) v.play(); }); }
+  }
+  /* hero crossfade between two clips */
+  var b2 = document.querySelector('video.bgv.b2');
+  if (b2 && !reduce && !lowData) {
+    setInterval(function () { b2.classList.toggle('show'); }, 9000);
+  }
+
   /* ---------- year ---------- */
   document.querySelectorAll('[data-year]').forEach(function (el) { el.textContent = new Date().getFullYear(); });
 })();
