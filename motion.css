@@ -358,3 +358,4 @@ section{position:relative}
   .pdoor{min-height:480px}
   .marq div{animation-duration:20s}
 }
+@media (max-width:760px){.stage.ours .handover-tag{top:-14px;left:auto;right:0}}
