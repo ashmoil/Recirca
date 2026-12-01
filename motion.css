@@ -222,3 +222,6 @@ section{position:relative}
   .bgv{opacity:1}
 }
 .media{margin:0}
+.mhero .bg>.par,.vband .bg>.par,.cta-band .ph>.par,.pdoor .bgi>.par{position:absolute;inset:-8% 0!important;width:100%;height:116%}
+.mhero .bg video,.mhero .bg img,.vband .bg video,.vband .bg img,.cta-band .ph img,.pdoor .bgi img,.media .par img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.vband .bg,.cta-band .ph,.pdoor .bgi{inset:0}
