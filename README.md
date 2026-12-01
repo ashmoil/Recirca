@@ -2,7 +2,7 @@
 
 Six-page static site for **Recirca** ("Waste not. Refuel."), a used-cooking-oil collection venture. Built for ERT441 New Venture Marketing (CA3), Lovely Professional University.
 
-Live: https://ashmoil.github.io/recirca/
+Live: https://ashmoil.github.io/Recirca/
 
 Pages: Home · Brand Story · For Restaurants · For Buyers · Give-Back · Contact.
 
