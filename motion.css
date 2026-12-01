@@ -229,3 +229,10 @@ section{position:relative}
 .ride .cap{bottom:clamp(200px,31vh,320px)}
 .pcard .chip-ic{bottom:12px;width:52px;height:52px}
 .pcard .body{padding-top:1.2rem}
+@media (max-width:760px){
+  .ride .cap{bottom:clamp(230px,36vh,320px)}
+  .ride .cap article{padding:1rem 1.1rem}
+  .ride .cap h3{font-size:1.25rem}
+  .ride .rider{width:130px}
+  .ride .top{top:84px}
+}
