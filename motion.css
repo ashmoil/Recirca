@@ -409,3 +409,7 @@ body{position:relative}
   .mhero .bg>*{inset:0;height:100%}
   .mhero.short{min-height:78svh}
 }
+@media (min-width:1101px){.ch-grid{grid-template-columns:repeat(5,1fr)}}
+.reach .item a.v{color:#FBF8F0;text-decoration:none;border-bottom:1px dashed rgba(255,255,255,.3);width:fit-content;word-break:break-word}
+.reach .item a.v:hover{color:var(--amber);border-bottom-color:var(--amber)}
+.reach .btn-wa svg{width:18px;height:18px}
