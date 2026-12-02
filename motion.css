@@ -413,3 +413,25 @@ body{position:relative}
 .reach .item a.v{color:#FBF8F0;text-decoration:none;border-bottom:1px dashed rgba(255,255,255,.3);width:fit-content;word-break:break-word}
 .reach .item a.v:hover{color:var(--amber);border-bottom-color:var(--amber)}
 .reach .btn-wa svg{width:18px;height:18px}
+
+/* =========== v7: footer loop graphic, mobile hero framing =========== */
+.loopviz{margin-top:.4rem;border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:.8rem .8rem .7rem;background:rgba(10,24,20,.55)}
+.loopviz svg{width:100%;height:auto;display:block;overflow:visible}
+.lv-l{font-family:var(--mono);font-size:8.5px;letter-spacing:.12em;fill:#9DB3AA}
+.lv-run{stroke-dasharray:320;stroke-dashoffset:320;animation:lvRun 4.5s linear infinite}
+@keyframes lvRun{0%{stroke-dashoffset:320}85%{stroke-dashoffset:0}100%{stroke-dashoffset:0;opacity:0}}
+.lv-oil{transform-box:fill-box;transform-origin:50% 100%;animation:lvPulse 4.5s ease-in-out infinite}
+.lv-grade{transform-box:fill-box;transform-origin:50% 50%;animation:lvPop 4.5s ease-in-out infinite;animation-delay:1.6s}
+.lv-badge{transform-box:fill-box;transform-origin:50% 50%;animation:lvPop 4.5s ease-in-out infinite;animation-delay:1.9s}
+.lv-fuel,.lv-leaf{transform-box:fill-box;transform-origin:50% 100%;animation:lvPulse 4.5s ease-in-out infinite;animation-delay:3.4s}
+@keyframes lvPulse{0%,100%{transform:scale(1)}12%{transform:scale(1.18)}24%{transform:scale(1)}}
+@keyframes lvPop{0%,100%{transform:scale(1)}8%{transform:scale(1.25)}18%{transform:scale(1)}}
+.lv-cap{margin-top:.5rem;text-align:center;font-family:var(--mono);font-size:.74rem;letter-spacing:.06em;color:#CFE2DA;min-height:1.2em}
+.lv-word{display:inline-block;transition:opacity .35s,transform .35s}
+.lv-word.out{opacity:0;transform:translateY(6px)}
+.hdr-cta svg,.nav .btn svg{width:18px;height:18px}
+@media (max-width:760px){
+  .mhero .bg video,.mhero .bg img{object-position:22% 70%}
+  .bgv.b2{display:none}
+}
+@media (prefers-reduced-motion:reduce){.lv-run,.lv-oil,.lv-grade,.lv-badge,.lv-fuel,.lv-leaf{animation:none}.lv-run{stroke-dashoffset:0}}

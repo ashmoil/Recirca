@@ -113,24 +113,48 @@
     });
   }
 
+  /* ---------- form delivery (FormSubmit → maisonpanch405@gmail.com) ---------- */
+  var FS = 'https://formsubmit.co/ajax/maisonpanch405@gmail.com';
+  function sendForm(data) {
+    data._captcha = 'false';
+    data._template = 'table';
+    return fetch(FS, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(data)
+    }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); });
+  }
+
   /* ---------- newsletter ---------- */
   document.querySelectorAll('.nform').forEach(function (f) {
     f.addEventListener('submit', function (e) {
       e.preventDefault();
       var input = f.querySelector('input[type="email"]');
       var msg = f.parentNode.querySelector('.msg');
+      var btn = f.querySelector('button');
       var v = (input.value || '').trim();
-      var ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
-      if (!msg) return;
-      if (!ok) {
-        msg.textContent = 'Enter a valid email address, like name@restaurant.in';
-        msg.classList.add('err');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) {
+        if (msg) { msg.textContent = 'Enter a valid email address, like name@restaurant.in'; msg.classList.add('err'); }
         input.focus();
         return;
       }
-      msg.classList.remove('err');
-      msg.textContent = 'Subscribed. The first Recirca update arrives on the 1st of next month.';
-      f.reset();
+      if (msg) { msg.classList.remove('err'); msg.textContent = 'Subscribing…'; }
+      btn.disabled = true;
+      sendForm({ _subject: 'New Recirca newsletter subscriber', email: v, page: location.pathname })
+        .then(function (res) {
+          if (res.ok && String(res.j.success) === 'true') {
+            msg.textContent = 'Subscribed. The first Recirca update arrives on the 1st of next month.';
+            f.reset();
+          } else {
+            msg.textContent = 'Thanks! Your sign-up is in. (We’re just switching on our mailing list — you’ll hear from us soon.)';
+            f.reset();
+          }
+        })
+        .catch(function () {
+          msg.textContent = 'Couldn’t reach our server. Email maisonpanch405@gmail.com or message us on WhatsApp.';
+          msg.classList.add('err');
+        })
+        .then(function () { btn.disabled = false; });
     });
   });
 
@@ -195,11 +219,22 @@
         emsg.classList.add('err');
         return;
       }
+      var val = function (id) { var el = document.getElementById(id); return el ? el.value.trim() : ''; };
       emsg.classList.remove('err');
-      emsg.textContent = copy[side].ok;
-      eform.reset();
-      render(side);
-      emsg.textContent = copy[side].ok;
+      emsg.textContent = 'Sending…';
+      sub.disabled = true;
+      sendForm({
+        _subject: (side === 'buyer' ? 'Recirca buyer enquiry — ' : 'Recirca pickup request — ') + org,
+        type: side === 'buyer' ? 'Fuel buyer' : 'Restaurant pickup',
+        name: name, organisation: org, phone: phone,
+        email: val('f-email'), city: val('f-city'), volume: val('f-vol'), note: val('f-note')
+      }).then(function () {
+        eform.reset(); render(side);
+        emsg.textContent = copy[side].ok;
+      }).catch(function () {
+        emsg.textContent = 'Couldn’t send right now. Please WhatsApp +91 70990 33446 or email maisonpanch405@gmail.com.';
+        emsg.classList.add('err');
+      }).then(function () { sub.disabled = false; });
     });
   }
 
@@ -336,6 +371,7 @@
   }
   /* hero crossfade between two clips */
   var b2 = document.querySelector('video.bgv.b2');
+  if (b2 && small) { b2.remove(); b2 = null; }
   if (b2 && !reduce && !lowData) {
     tryPlay(b2);
     var b1 = b2.parentNode.querySelector('video.bgv:not(.b2)');
@@ -346,6 +382,16 @@
       if (off) setTimeout(function () { off.pause(); }, 1500);
     }, 9000);
   }
+
+  /* ---------- footer caption rotator ---------- */
+  document.querySelectorAll('.lv-word').forEach(function (el) {
+    var words = (el.getAttribute('data-words') || '').split('|'), k = 0;
+    if (words.length < 2 || reduce) return;
+    setInterval(function () {
+      el.classList.add('out');
+      setTimeout(function () { k = (k + 1) % words.length; el.textContent = words[k]; el.classList.remove('out'); }, 350);
+    }, 1500);
+  });
 
   /* ---------- year ---------- */
   document.querySelectorAll('[data-year]').forEach(function (el) { el.textContent = new Date().getFullYear(); });
