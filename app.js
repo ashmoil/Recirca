@@ -328,6 +328,7 @@
   var vids = Array.prototype.slice.call(document.querySelectorAll('video.bgv'));
   var small = window.matchMedia('(max-width: 760px)').matches;
   var visibleV = new Set();
+  if (small) vids.forEach(function (v) { if (v.dataset.mp) v.poster = v.dataset.mp; });
   function prep(v) {
     v.muted = true; v.defaultMuted = true; v.playsInline = true;
     v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', '');

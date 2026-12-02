@@ -435,3 +435,4 @@ body{position:relative}
   .bgv.b2{display:none}
 }
 @media (prefers-reduced-motion:reduce){.lv-run,.lv-oil,.lv-grade,.lv-badge,.lv-fuel,.lv-leaf{animation:none}.lv-run{stroke-dashoffset:0}}
+@media (max-width:760px){.mhero .bg video,.mhero .bg img{object-position:50% 50%}}
